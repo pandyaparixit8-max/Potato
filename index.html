@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Someone Special</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Indie Flower', cursive;
+            background: linear-gradient(135deg, #d4d3ff, #ffd8c2);
+            overflow: hidden;
+        }
+
+        .card {
+            background: white; padding: 40px; border-radius: 25px;
+            width: 480px; text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            position: relative; z-index: 10;
+        }
+
+        h1 { font-family: 'Caveat', cursive; font-size: 42px; margin-bottom: 10px; color: #4a47a3; }
+        p { font-size: 19px; color: #444; line-height: 1.6; }
+        
+        input[type="text"] { 
+            padding: 12px; font-size: 17px; border-radius: 10px; 
+            border: 1px solid #ddd; margin-top: 10px; width: 80%; outline: none;
+        }
+        
+        button { 
+            margin-top: 20px; padding: 12px 30px; border: none; 
+            border-radius: 25px; background: #6c63ff; color: white; 
+            font-size: 18px; cursor: pointer; transition: 0.3s;
+        }
+
+        .hidden { display: none; }
+
+        /* --- CLASH ROYALE CHEST STYLES --- */
+        .chest-container {
+            margin: 20px 0;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        #crate {
+            font-size: 100px;
+            display: inline-block;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+
+        .shake {
+            animation: shake 0.2s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(12deg) scale(1.1); }
+            50% { transform: rotate(-12deg) scale(1.1); }
+            75% { transform: rotate(12deg) scale(1.1); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .burst {
+            animation: burst 0.5s forwards;
+        }
+
+        @keyframes burst {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.8); filter: brightness(3); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Background Flowers */
+        .flower { position: absolute; top: -20px; font-size: 20px; animation: fall linear infinite; z-index: 1; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="page1">
+        <h1>Hi</h1>
+        <p>Enter your name to unlock the crate:</p>
+        <input id="nameInput" placeholder="Type here..." type="text">
+        <br>
+        <button onclick="handleName()">Continue</button>
+    </div>
+
+    <div id="page2" class="hidden">
+        <h1>Royal Delivery! 📦</h1>
+        <p id="nameRevealMsg" style="font-size: 16px; color: #6c63ff; font-style: italic; margin-bottom: 5px;"></p>
+        <p id="clickCount" style="font-weight: bold;">Tap 5 times to open!</p>
+        
+        <div class="chest-container" onclick="clickCrate()">
+            <div id="crate">🎁</div>
+        </div>
+
+        <p id="hintText" style="color: #888; min-height: 24px;"></p>
+    </div>
+
+    <div id="page3" class="hidden">
+        <h1>Happy Women's Day 🌸</h1>
+        <p id="mainText" style="white-space: pre-line;"></p>
+    </div>
+</div>
+
+<script>
+    let clicks = 0;
+    const hints = ["It's shaking...", "Something's inside!", "Almost there!", "One more tap!", "BOOM!"];
+
+    function handleName() {
+        let nameInput = document.getElementById("nameInput").value.trim().toLowerCase();
+        let revealElement = document.getElementById("nameRevealMsg");
+
+        // Logic allows her variations, but the result is always "Xavu"
+        const approvedNames = ["sawaira", "xawi", "xawii", "xawaira", "xavu"];
+
+        if (approvedNames.includes(nameInput) && nameInput !== "") {
+            revealElement.innerText = "Oh, I thought you wouldn't put your name, Xavu! Surprise surprise... 😉";
+            document.getElementById("page1").classList.add("hidden");
+            document.getElementById("page2").classList.remove("hidden");
+        } 
+        else if (nameInput === "") {
+            revealElement.innerText = "I knew it... you wouldn't type your name, Xavu. 😌";
+            document.getElementById("page1").classList.add("hidden");
+            document.getElementById("page2").classList.remove("hidden");
+        } 
+        else {
+            document.getElementById("page1").innerHTML = "<h1>🔒 Locked</h1><p>Sorry, this website is specifically for a certain someone! 🔒</p>";
+        }
+    }
+
+    function clickCrate() {
+        const crate = document.getElementById("crate");
+        clicks++;
+
+        if (clicks < 5) {
+            crate.classList.remove("shake");
+            void crate.offsetWidth; 
+            crate.classList.add("shake");
+            
+            document.getElementById("clickCount").innerText = (5 - clicks) + " taps remaining...";
+            document.getElementById("hintText").innerText = hints[clicks-1];
+        } else {
+            crate.classList.add("burst");
+            setTimeout(showFinal, 500);
+        }
+    }
+
+    function showFinal() {
+        // Final message using Xavu
+        let finalMsg = "Among all the incredible women in the world,\nyou happen to be one of the very few in my life right now.\n\nSo this tiny website exists for a very simple reason.\n\nTo remind you that strong, intelligent, slightly mysterious\nand occasionally funny women deserve to be celebrated.\n\nAnd since you somehow fit all of that...\n\nHappy Women's Day, Xavu 🙂";
+        
+        document.getElementById("mainText").innerText = finalMsg;
+        document.getElementById("page2").classList.add("hidden");
+        document.getElementById("page3").classList.remove("hidden");
+        
+        // --- CONTINUOUS VALENTINE-STYLE CONFETTI LAUNCHERS ---
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+        setInterval(function() {
+          confetti(Object.assign({}, defaults, { 
+              particleCount: 40, 
+              origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } 
+          }));
+          confetti(Object.assign({}, defaults, { 
+              particleCount: 40, 
+              origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } 
+          }));
+        }, 300);
+    }
+
+    /* Background Flowers */
+    for(let i=0; i<18; i++){
+        let flower = document.createElement("div");
+        flower.innerHTML = "🌸";
+        flower.className = "flower";
+        flower.style.left = Math.random() * 100 + "vw";
+        flower.style.animationDuration = (5 + Math.random() * 5) + "s";
+        document.body.appendChild(flower);
+    }
+</script>
+
+</body>
+</html>
